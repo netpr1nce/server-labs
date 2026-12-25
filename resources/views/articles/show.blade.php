@@ -20,8 +20,12 @@
             <small class="text-muted">{{ $comment->created_at }}</small>
             <p class="mb-1">{{ $comment->text }}</p>
 
-            @can('delete', $comment)
-                <form action="/comments/{{ $comment->id }}" method="POST">
+            @can('update-comment', $comment)
+                <a class="btn btn-sm btn-warning" href="/comments/{{ $comment->id }}/edit">Изменить</a>
+            @endcan
+
+            @can('delete-comment', $comment)
+                <form action="/comments/{{ $comment->id }}" method="POST" style="display:inline">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-sm btn-danger">Удалить</button>

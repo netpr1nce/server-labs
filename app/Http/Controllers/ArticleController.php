@@ -30,6 +30,7 @@ class ArticleController extends Controller
 
     public function index(Request $request)
     {
+        Gate::authorize('view-articles');
         $page = (int) $request->query('page', 1);
 
         $articles = Cache::remember("articles.page.$page", 3600, function () {
@@ -76,7 +77,8 @@ class ArticleController extends Controller
     }
 
     public function show(Article $article)
-    {
+    {   
+        Gate::authorize('view-article', $article);
         $article = Cache::rememberForever("article.{$article->id}", function () use ($article) {
             return $article->load(['comments' => function ($query) {
                 $query->where('is_approved', true)->with('user:id,name');
