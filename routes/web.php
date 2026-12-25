@@ -30,6 +30,7 @@ Route::get('/signin', [AuthController::class, 'create']);
 Route::post('/signin', [AuthController::class, 'registration']);
 Route::get('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/login', [AuthController::class, 'authenticate']);
+Route::get('/welcome', fn () => view('welcome'));
 
 // Только для авторизованных (права дальше проверяют шлюзы и политики)
 Route::middleware('auth:sanctum')->group(function () {
