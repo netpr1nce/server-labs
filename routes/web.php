@@ -38,12 +38,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::resource('articles', ArticleController::class)->except(['index', 'show']);
 
-    Route::post('/articles/{article}/comments', [CommentController::class, 'store']);
-    Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
-
     Route::get('/comments/moderation', [CommentController::class, 'moderation']);
     Route::post('/comments/{comment}/approve', [CommentController::class, 'approve']);
     Route::delete('/comments/{comment}/reject', [CommentController::class, 'reject']);
+    Route::resource('articles.comments', CommentController::class)->shallow()->except(['create']);
 });
 
 // Просмотр новостей доступен всем

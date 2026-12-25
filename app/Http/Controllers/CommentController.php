@@ -10,14 +10,18 @@ use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
 {
-    // Добавление комментария: он сразу попадает на модерацию
+    public function index(Article $article)
+    {
+        $comments = $article->comments()->where('is_approved', true)->with('user')->latest()->get();
+
+        return view('comments.index', ['article' => $article, 'comments' => $comments]);
+    }
+
     public function store(Request $request, Article $article)
     {
-        Gate::authorize('create', Comment::class);
+        Gate::authorize('add-comment');
 
-        $validated = $request->validate([
-            'text' => 'required|string|max:1000',
-        ]);
+        $validated = $request->validate(['text' => 'required|string|max:1000']);
 
         $article->comments()->create([
             'user_id'     => $request->user()->id,
@@ -26,6 +30,40 @@ class CommentController extends Controller
         ]);
 
         return back()->with('success', 'Комментарий отправлен и ожидает модерации.');
+    }
+
+    public function show(Comment $comment)
+    {
+        return redirect('/articles/' . $comment->article_id);
+    }
+
+    public function edit(Comment $comment)
+    {
+        Gate::authorize('update-comment', $comment);
+
+        return view('comments.edit', ['comment' => $comment]);
+    }
+
+    public function update(Request $request, Comment $comment)
+    {
+        Gate::authorize('update-comment', $comment);
+
+        $comment->update($request->validate(['text' => 'required|string|max:1000']));
+
+        Cache::forget("article.{$comment->article_id}");
+
+        return redirect('/articles/' . $comment->article_id)->with('success', 'Комментарий обновлён');
+    }
+
+    public function destroy(Comment $comment)
+    {
+        Gate::authorize('delete-comment', $comment);
+
+        $comment->delete();
+
+        Cache::forget("article.{$comment->article_id}");
+
+        return back()->with('success', 'Комментарий удалён');
     }
 
     // Страница модерации: только непринятые комментарии
@@ -60,15 +98,5 @@ class CommentController extends Controller
         $comment->delete();
         Cache::forget("article.{$comment->article_id}");
         return back()->with('success', 'Комментарий отклонён.');
-    }
-
-    // Удаление комментария (из ЛР7)
-    public function destroy(Comment $comment)
-    {
-        Gate::authorize('delete', $comment);
-
-        $comment->delete();
-        Cache::forget("article.{$comment->article_id}");
-        return back()->with('success', 'Комментарий удалён');
     }
 }
