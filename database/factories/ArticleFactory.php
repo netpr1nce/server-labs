@@ -10,11 +10,11 @@ class ArticleFactory extends Factory
     {
         return [
             'date' => fake()->dateTimeBetween('-2 years', 'now')->format('Y-m-d'),
-            'title' => fake()->sentence(4),
+            'title' => fake()->realText(40),
             'preview_image' => fake()->randomElement(['preview.jpg', 'preview_2.jpg']),
             'full_image' => fake()->randomElement(['full.jpeg', 'full_2.jpeg']),
-            'short_description' => fake()->sentence(10),
-            'description' => fake()->paragraph(8),
+            'short_description' => fake()->realText(80),
+            'description' => fake()->realText(400),
         ];
     }
 }

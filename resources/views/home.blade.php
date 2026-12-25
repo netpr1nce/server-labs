@@ -3,7 +3,9 @@
 @section('title', 'Главная')
 
 @section('content')
-    <h1>Новости</h1>
+    <h1>Добро пожаловать!</h1>
+    <p>Это приветственная страница нашего сайта. Ниже список новостей.</p>
+
     <table border="1" cellpadding="8" cellspacing="0">
         <tr>
             <th>Дата</th>
